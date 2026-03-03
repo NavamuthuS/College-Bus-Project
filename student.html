@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Module - Bus Tracking</title>
+    
+    <style>
+        /* Modern Professional Styling */
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* Professional Animated Gradient */
+            background: linear-gradient(-45deg, #23a6d5, #23d5ab, #6a11cb, #2575fc);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            color: #333;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.92);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+            margin: 20px;
+        }
+
+        h2, h3 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Tracking Box Styling */
+        .track-box {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        #liveStatus {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        #coords {
+            line-height: 1.6;
+            font-size: 0.95em;
+            color: #555;
+        }
+
+        /* Input Styling */
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box; /* Important for width */
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #6a11cb;
+            outline: none;
+            box-shadow: 0 0 8px rgba(106, 17, 203, 0.2);
+        }
+
+        /* Button Styling */
+        .btn-add {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            font-size: 1em;
+            transition: transform 0.2s, opacity 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-add:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+
+        .map-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #2575fc;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #888;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+
+        .back-btn:hover {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Student Module</h2>
+
+    <div class="track-box">
+        <h3>📍 Live Bus Tracking</h3>
+        <div id="liveStatus" style="color: #d9534f;">Checking bus status...</div>
+        <p id="coords">Waiting for data...</p>
+        <button class="btn-add" onclick="updateBusLocation()">Manual Refresh</button>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0;">
+
+    <h3>Student Registration</h3>
+    <input type="text" id="studentName" placeholder="Enter Student Name">
+    <input type="text" id="stopName" placeholder="Enter Bus Stop / Route">
+    <button class="btn-add" id="submitBtn" onclick="addStudent()">Add Student</button>
+
+    <h3>Student List</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Bus Stop</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+    
+    <a href="index.html" class="back-btn">← Back to Home</a>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbw0XWhRs00LiuXPJyMM4ATAnmg0GfVkhL6OFzh1m4tP5gzRBhdQIDef8BVF0SONfzUb/exec';
+
+    function updateBusLocation() {
+        const data = localStorage.getItem('busLocation');
+        const statusDiv = document.getElementById('liveStatus');
+        const coordsDiv = document.getElementById('coords');
+
+        if (data) {
+            const bus = JSON.parse(data);
+            statusDiv.innerHTML = `🟢 Bus is LIVE`;
+            statusDiv.style.color = "#27ae60";
+            coordsDiv.innerHTML = `
+                <strong>Driver:</strong> ${bus.driver} <br>
+                <strong>Latitude:</strong> ${bus.lat.toFixed(5)} <br>
+                <strong>Longitude:</strong> ${bus.lon.toFixed(5)} <br>
+                <small>Last updated: ${bus.time}</small> <br>
+                <a class="map-link" href="https://www.google.com/maps?q=${bus.lat},${bus.lon}" target="_blank">📍 View on Google Maps</a>
+            `;
+        } else {
+            statusDiv.innerHTML = "🔴 Bus is Offline";
+            statusDiv.style.color = "#d9534f";
+            coordsDiv.innerHTML = "The driver hasn't started sharing the location yet.";
+        }
+    }
+
+    function addStudent() {
+        let name = document.getElementById('studentName').value;
+        let stop = document.getElementById('stopName').value;
+        let btn = document.getElementById('submitBtn');
+
+        if(name && stop) {
+            btn.innerText = "Saving to Sheet...";
+            btn.disabled = true;
+
+            let studentData = {
+                type: "student",
+                name: name,
+                stop: stop
+            };
+
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-cache',
+                body: JSON.stringify(studentData)
+            })
+            .then(() => {
+                let table = document.getElementById('studentTable');
+                let row = table.insertRow();
+                row.insertCell(0).innerText = name;
+                row.insertCell(1).innerText = stop;
+
+                alert("Successfully saved to Students tab!");
+                
+                document.getElementById('studentName').value = '';
+                document.getElementById('stopName').value = '';
+                btn.innerText = "Add Student";
+                btn.disabled = false;
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                alert("Error saving data. Check script URL.");
+                btn.innerText = "Add Student";
+                btn.disabled = false;
+            });
+
+        } else {
+            alert("Please fill all student details");
+        }
+    }
+
+    // Auto update every 5 seconds
+    setInterval(updateBusLocation, 5000);
+    updateBusLocation();
+</script>
+
+</body>
+</html>

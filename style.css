@@ -1,0 +1,130 @@
+/* Website-oda moththa look-ayum set pannum */
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); /* Smooth gradient background */
+    color: #333;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Page load aagum pothu varra animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Heading style with animation */
+h1 {
+    color: #2c3e50;
+    border-bottom: 3px solid #3498db;
+    padding-bottom: 10px;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+/* Content box style - Professional & Animated */
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 15px; /* Softer corners */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1); /* Deeper professional shadow */
+    max-width: 600px;
+    width: 90%;
+    animation: fadeInUp 1s ease-out;
+    transition: transform 0.3s ease;
+}
+
+/* Container mela mouse pona light-aa lift aagum */
+.container:hover {
+    transform: translateY(-5px);
+}
+
+/* Input Fields - Professional Look */
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+
+input:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 8px rgba(52, 152, 219, 0.3);
+}
+
+/* Button design with POP-UP animation */
+button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Elastic feel */
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Button-mela mouse pona light-aa perusagum (Pop-up effect) */
+button:hover {
+    background-color: #2980b9;
+    transform: scale(1.03); /* Subtle pop-up */
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+}
+
+/* Button-ai click pannum pothu ulla amungum (Pressed effect) */
+button:active {
+    transform: scale(0.95); /* Click pannum pothu logic feel */
+}
+
+/* Table Design - Clean & Professional */
+table {
+    width: 100%;
+    margin-top: 25px;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    border: 1px solid #eee;
+}
+
+th {
+    background-color: #3498db;
+    color: white;
+    padding: 15px;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    background-color: #fff;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+/* Status message colors */
+#status, #liveStatus {
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-weight: bold;
+    transition: all 0.5s ease;
+}

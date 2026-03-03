@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Drivers & Live Tracking</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            // Unga Public Key
+            emailjs.init("7X7lEiYNu34WGsNSj"); 
+        })();
+    </script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab); background-size: 400% 400%; animation: gradientAnimation 15s ease infinite; color: #333; }
+        @keyframes gradientAnimation { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .container { background-color: rgba(255, 255, 255, 0.95); padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 90%; max-width: 600px; backdrop-filter: blur(5px); }
+        h2, h3 { color: #2c3e50; margin-top: 0; text-align: center; }
+        .registration-box, .delay-box { background: #f8f9fa; padding: 25px; border-radius: 10px; margin-bottom: 25px; border: 1px solid #e1e8ed; }
+        input[type="text"], select { width: calc(100% - 22px); padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 6px; font-size: 1em; }
+        .btn-add, .btn-delay { background-color: #27ae60; color: white; padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 1.1em; width: 100%; transition: background-color 0.3s; }
+        .btn-delay { background-color: #e67e22; margin-top: 10px; }
+        .btn-delay:hover { background-color: #d35400; }
+        #status { text-align: center; padding: 15px; margin-bottom: 25px; border-radius: 8px; font-weight: bold; background-color: #f1f1f1; border: 1px solid #ddd; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 25px; background-color: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        th, td { text-align: left; padding: 15px; border-bottom: 1px solid #eee; }
+        th { background-color: #34495e; color: white; }
+        .btn-location { background-color: #3498db; color: white; padding: 8px 14px; border: none; border-radius: 4px; cursor: pointer; }
+        .back-btn { display: block; text-align: center; text-decoration: none; color: #7f8c8d; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Driver Portal</h2>
+    
+    <div class="registration-box">
+        <h3>1. Driver Registration</h3>
+        <input type="text" id="driverName" placeholder="Driver Name">
+        <input type="text" id="busNumber" placeholder="Bus Number (e.g. TN-38-1234)">
+        <button class="btn-add" id="saveBtn" onclick="addDriver()">Save & Register</button>
+    </div>
+
+    <div class="delay-box">
+        <h3>🚨 Report Delay / Emergency</h3>
+        <input type="text" id="delayBusNo" placeholder="Enter Bus Number">
+        <select id="delayReason">
+            <option value="Traffic Jam">Traffic Jam</option>
+            <option value="Mechanical Issue">Mechanical Issue (Breakdown)</option>
+            <option value="Weather Conditions">Heavy Rain / Weather</option>
+            <option value="Late Start">Late Start from Campus</option>
+        </select>
+        <button class="btn-delay" id="delayBtn" onclick="sendDelayAlert()">Send Alert to Students</button>
+    </div>
+
+    <div id="status">Status: Not Sharing Location</div>
+
+    <h3>3. Registered Drivers List</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Driver Name</th>
+                <th>Bus No</th>
+                <th>Live Tracking</th>
+            </tr>
+        </thead>
+        <tbody id="driverTable"></tbody>
+    </table>
+    
+    <a href="index.html" class="back-btn">← Back to Home</a>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbw0XWhRs00LiuXPJyMM4ATAnmg0GfVkhL6OFzh1m4tP5gzRBhdQIDef8BVF0SONfzUb/exec';
+    let watchId = null;
+
+    // --- SEND DELAY ALERT VIA EMAIL ---
+    function sendDelayAlert() {
+        const busNo = document.getElementById('delayBusNo').value;
+        const reason = document.getElementById('delayReason').value;
+        const btn = document.getElementById('delayBtn');
+
+        if (!busNo) {
+            alert("Please enter the Bus Number to send alert!");
+            return;
+        }
+
+        btn.innerText = "Sending Alerts...";
+        btn.disabled = true;
+
+        // UPDATED SERVICE ID HERE
+        const serviceID = "service_vcqhxyy"; 
+        const templateID = "template_ycc6mvp";
+
+        const templateParams = {
+            bus_no: busNo,
+            reason: reason,
+            to_email: "navamuthu2007@gmail.com"
+        };
+
+        emailjs.send(serviceID, templateID, templateParams)
+            .then(() => {
+                alert("Success! Alert sent to navamuthu2007@gmail.com");
+                btn.innerText = "Send Alert to Students";
+                btn.disabled = false;
+            }, (err) => {
+                alert("Failed to send alert. Check your Gmail connection in EmailJS Dashboard.");
+                console.error("Error Details:", err);
+                btn.disabled = false;
+                btn.innerText = "Send Alert to Students";
+            });
+    }
+
+    function addDriver() {
+        let name = document.getElementById('driverName').value;
+        let bus = document.getElementById('busNumber').value;
+        let btn = document.getElementById('saveBtn');
+
+        if(name && bus) {
+            btn.innerText = "Saving...";
+            btn.disabled = true;
+            let driverData = { type: "driver", name: name, busNo: bus };
+            fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(driverData) })
+            .then(() => {
+                alert("Success! Driver details saved.");
+                updateTable(name, bus);
+                document.getElementById('driverName').value = '';
+                document.getElementById('busNumber').value = '';
+                btn.innerText = "Save & Register";
+                btn.disabled = false;
+            })
+            .catch(error => { 
+                console.error('Error!', error); 
+                btn.disabled = false; 
+                btn.innerText = "Save & Register";
+            });
+        } else { alert("Please fill all fields"); }
+    }
+
+    function updateTable(name, bus) {
+        let table = document.getElementById('driverTable');
+        let row = table.insertRow();
+        row.insertCell(0).innerText = name;
+        row.insertCell(1).innerText = bus;
+        let actionCell = row.insertCell(2);
+        let locBtn = document.createElement('button');
+        locBtn.innerText = "Start Live";
+        locBtn.className = "btn-location";
+        locBtn.onclick = function() { toggleLocation(locBtn, name); };
+        actionCell.appendChild(locBtn);
+    }
+
+    function toggleLocation(btn, driverName) {
+        const statusDiv = document.getElementById('status');
+        if (watchId === null) {
+            if ("geolocation" in navigator) {
+                btn.innerText = "Stop Sharing";
+                watchId = navigator.geolocation.watchPosition((position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const locationData = { lat: lat, lon: lon, driver: driverName, time: new Date().toLocaleTimeString() };
+                    localStorage.setItem('busLocation', JSON.stringify(locationData));
+                    statusDiv.innerHTML = `📡 LIVE: ${driverName} is at (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+                    statusDiv.style.color = "green";
+                }, (error) => { alert("Location Error: " + error.message); stopTracking(btn); }, { enableHighAccuracy: true });
+            }
+        } else { stopTracking(btn); }
+    }
+
+    function stopTracking(btn) {
+        if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+        btn.innerText = "Start Live";
+        localStorage.removeItem('busLocation'); 
+        document.getElementById('status').innerText = "Status: Location stopped.";
+        document.getElementById('status').style.color = "#333";
+    }
+</script>
+</body>
+</html>

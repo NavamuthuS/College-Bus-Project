@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track My Bus</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #eef2f3; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 0 10px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
+        .map-box { 
+            width: 100%; height: 300px; background-color: #ddd; 
+            margin: 20px 0; border-radius: 10px; display: flex; 
+            align-items: center; justify-content: center; font-weight: bold; color: #555;
+            border: 2px dashed #999;
+        }
+        .status { font-size: 1.2rem; color: #28a745; font-weight: bold; margin-bottom: 15px; }
+        .bus-details { text-align: left; background: #f9f9f9; padding: 15px; border-radius: 8px; }
+        .back-btn { display: inline-block; margin-top: 20px; text-decoration: none; color: #007bff; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📍 Live Bus Tracking</h2>
+    <div class="status">Bus is On the Way!</div>
+    
+    <div class="map-box" id="map">
+        [ Google Map / Live Location Loading... ]
+    </div>
+
+    <div class="bus-details">
+        <p><strong>Bus No:</strong> TN 37 AB 1234</p>
+        <p><strong>Route:</strong> Gandhipuram to College</p>
+        <p><strong>Current Stop:</strong> Lakshmi Mills</p>
+        <p><strong>ETA:</strong> 10 Mins</p>
+    </div>
+
+    <a href="index.html" class="back-btn">← Back to Dashboard</a>
+</div>
+
+</body>
+</html>
